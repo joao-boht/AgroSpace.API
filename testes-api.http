@@ -1,0 +1,166 @@
+### ==================================================================
+### AgroSpace API - Arquivo de Teste de Endpoints
+### Use com: REST Client (extensão do VS Code) ou Visual Studio
+### ==================================================================
+
+@host = http://localhost:5000
+@token = COLE_O_TOKEN_DO_LOGIN_AQUI
+
+### ============================================
+### 1. Endpoint raiz (sem autenticacao)
+### ============================================
+GET {{host}}/
+
+### ============================================
+### 2. Cadastrar novo produtor
+### ============================================
+POST {{host}}/api/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Joao Boht",
+  "email": "[email protected]",
+  "senha": "senha12345"
+}
+
+### ============================================
+### 3. Login (copie o token retornado para @token acima)
+### ============================================
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "[email protected]",
+  "senha": "senha12345"
+}
+
+### ============================================
+### 4. Listar equipamentos espaciais (POLIMORFISMO)
+### Mostra Satélites e Estações Terrestres juntos.
+### Sem autenticacao - so demonstra heranca
+### ============================================
+GET {{host}}/api/equipamentos
+
+### ============================================
+### 5. Cadastrar fazenda (requer token JWT)
+### ============================================
+POST {{host}}/api/fazendas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome": "Fazenda Sao Joao",
+  "latitude": -23.55052,
+  "longitude": -46.633308,
+  "areaHectares": 120.5,
+  "culturaId": 1
+}
+
+### CulturaId: 1=Soja, 2=Milho, 3=Cafe
+
+### ============================================
+### 6. Listar minhas fazendas
+### ============================================
+GET {{host}}/api/fazendas
+Authorization: Bearer {{token}}
+
+### ============================================
+### 7. Obter fazenda especifica
+### ============================================
+GET {{host}}/api/fazendas/1
+Authorization: Bearer {{token}}
+
+### ============================================
+### 8. Simular leitura climatica (gera alerta automaticamente)
+### Cenario: GEADA em fazenda de Cafe
+### ============================================
+POST {{host}}/api/alertas/simular
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fazendaId": 1,
+  "temperaturaC": 2.5,
+  "umidadePercentual": 85,
+  "precipitacaoMm": 0.5,
+  "irradiacaoSolarKwhM2": 1.2
+}
+
+### ============================================
+### 9. Simular - SECA em soja
+### ============================================
+POST {{host}}/api/alertas/simular
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fazendaId": 1,
+  "temperaturaC": 36,
+  "umidadePercentual": 25,
+  "precipitacaoMm": 0.1,
+  "irradiacaoSolarKwhM2": 7.5
+}
+
+### ============================================
+### 10. Simular - CONDICAO IDEAL (não gera alerta)
+### ============================================
+POST {{host}}/api/alertas/simular
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fazendaId": 1,
+  "temperaturaC": 25,
+  "umidadePercentual": 65,
+  "precipitacaoMm": 4.5,
+  "irradiacaoSolarKwhM2": 5.5
+}
+
+### ============================================
+### 11. Listar alertas da fazenda
+### ============================================
+GET {{host}}/api/alertas/fazenda/1
+Authorization: Bearer {{token}}
+
+### ============================================
+### 12. Listar alertas nao lidos
+### ============================================
+GET {{host}}/api/alertas/fazenda/1/nao-lidos
+Authorization: Bearer {{token}}
+
+### ============================================
+### 13. Marcar alerta como lido
+### ============================================
+POST {{host}}/api/alertas/1/marcar-lido
+Authorization: Bearer {{token}}
+
+### ============================================
+### 14. Teste de validacao - email invalido
+### Deve retornar 400 com mensagem clara
+### ============================================
+POST {{host}}/api/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Teste",
+  "email": "emailinvalido",
+  "senha": "12345"
+}
+
+### ============================================
+### 15. Teste - login invalido
+### Deve retornar 401
+### ============================================
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "[email protected]",
+  "senha": "errada"
+}
+
+### ============================================
+### 16. Teste - acessar endpoint protegido SEM token
+### Deve retornar 401
+### ============================================
+GET {{host}}/api/fazendas

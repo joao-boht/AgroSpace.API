@@ -1,0 +1,30 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+
+# Visual Studio
+.vs/
+.vscode/
+
+# Rider
+.idea/
+
+# Publish
+publish/
+*.pubxml
+
+# Logs
+*.log
+
+# Sensitive
+**/appsettings.Production.json
+**/appsettings.Local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test results
+TestResults/
